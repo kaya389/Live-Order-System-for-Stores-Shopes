@@ -29,7 +29,7 @@ export default function TabOneScreen() {
     </View>
     ):
     (
-      <View>
+      <View style={styles.container}>
         <CustomerUI />
       </View>
     )
