@@ -1,31 +1,74 @@
-import { StyleSheet } from 'react-native';
+import {useState} from 'react';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
+
+import { CustomerUI } from './CustomerUI';
+
+import kickMinimalIcon from '../../assets/images/kick-minimal-icon.jpeg';
 
 export default function TabOneScreen() {
+  const [pages, setPages] = useState(false);
   return (
+    <>
+    {!pages ?(
     <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+      <View style={styles.header}>
+        <TouchableOpacity>admin?</TouchableOpacity>
+      </View>
+      <View style={styles.presentContainer}>
+        <Text style={styles.title}>Welcome to Kinetick Kick</Text>
+        <Image style={styles.image} source={kickMinimalIcon}/>
+      </View>
+      <View style={styles.bottom}>
+        <TouchableOpacity
+          onPress={()=>setPages(true)}
+        >
+        →
+        </TouchableOpacity>
+      </View>
     </View>
+    ):
+    (
+      <View>
+        <CustomerUI />
+      </View>
+    )
+    }
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  presentContainer: {
+    flex: 3,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
-    fontSize: 20,
+    fontSize: 40,
+    display: 'flex',
     fontWeight: 'bold',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 50
   },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  image: {
+    height: 250,
+    width: 250,
   },
+  header: {
+    flex: 1
+  },
+  bottom: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'flex-end',
+    fontSize: 100
+  },
+  container: {
+    flex: 1,
+    overflow: 'hidden',
+
+  }
 });
