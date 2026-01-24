@@ -1,15 +1,24 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 
-import { CustomerUI } from './CustomerFace/CustomerUI';
-import {AdminPanel} from './AdminFace/AdminPanel';
+import CustomerUI from './CustomerFace/CustomerUI';
+import AdminPanel from './AdminFace/AdminPanel';
 
 import kickMinimalIcon from '../../assets/images/kick-minimal-icon.jpeg';
 
 export default function TabOneScreen() {
   const [pages, setPages] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [orderDone, setOrderDone] = useState(false);
+
+  useEffect(()=>{
+    const timer = setTimeout(()=>{
+      setOrderDone(false);
+    }, 7000);
+    
+    return ()=>clearTimeout(timer);
+  }, [orderDone]);
 
   return (
     <>
@@ -22,7 +31,7 @@ export default function TabOneScreen() {
                 setIsAdmin(true);
               }}
             >
-              admin?
+              <Text>admin?</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.presentContainer}>
@@ -36,12 +45,41 @@ export default function TabOneScreen() {
             →
             </TouchableOpacity>
           </View>
+          {orderDone && (
+            <View
+              style={{
+                backgroundColor: '#231305',
+                width: 350,
+                height: 300,
+                position: 'absolute',
+                marginTop: '40%',
+                marginLeft: '50%',
+                transform: 'translateX(-50%)',
+                borderWidth: 20, 
+                borderColor: '#918c7a', 
+                borderStyle: 'solid', 
+              }}
+            >
+              <Text
+                style={{
+                  color: '#f7f1db',
+                  paddingTop: 7,
+                  fontSize: 25,
+                  display: 'flex',
+                  fontWeight: 'bold',
+                  padding: 40
+                }}
+              >
+                Your order forwarded to bar, we will let you know.
+              </Text>
+            </View>
+          )}
         </View>
       )
       :
       (
         <View style={styles.container}>
-          <CustomerUI setPages = {setPages}/>
+          <CustomerUI setPages = {setPages} setOrderDone={setOrderDone}/>
         </View>
       )
     )

@@ -2,21 +2,52 @@ import { Dispatch, SetStateAction, useState } from 'react';
 
 import {View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Alert} from 'react-native';
 
-import {Payment} from '../Payment';
+import { api } from '../../services/_api';
 
-import { calculatePickUpTime } from './calculatePickUpTime';
-import {Product} from './products';
+import { calculatePickUpTime } from './_calculatePickUpTime';
+import {Product} from './_products';
 
 interface Purchase{
     setPurchase: Dispatch<SetStateAction<boolean>>;
     names: string[];
     sendToCart: Product[];
     totalPrice: number;
+    setPages: Dispatch<SetStateAction<boolean>>;
+    setOrderDone: Dispatch<SetStateAction<boolean>>;
 }
-export function Purchase({setPurchase, names, sendToCart, totalPrice}: Purchase){
+export default function Purchase({setPurchase, names, sendToCart, totalPrice, setPages, setOrderDone}: Purchase){
     const [location, setLocation] = useState<string>('Sec 13 Parking Hisar');
     const [selectedTime, setSelectedTime] = useState(calculatePickUpTime(20));
     const [phoneNumber, setPhoneNumber] = useState('');
+
+    const handlePaymentProcess = async () => {
+        try {
+            const orderPayload = {
+                customerName: names[0],
+                customerPhone: phoneNumber,
+                cartItems: sendToCart.map((item, index) => ({
+                    productId: item.id,
+                    quantity: 1,
+                    cupName: names[index]
+                }))
+            };
+
+            const response = await api.post('/Orders/create', orderPayload);
+            const { orderId, totalAmount } = response.data;
+
+            //add razorpay here
+            await api.post('/Orders/verify-payment', {
+                orderId: orderId,
+                paymentId: "mock_payment_id_123"
+            });
+
+            setPages(false);
+            setOrderDone(true);
+
+        } catch (error) {
+            Alert.alert("Hata", "Sipariş oluşturulamadı. Backend çalışıyor mu?");
+        }
+    };
 
     const groupedItems = (array:any): Record<string, number>=>{
         const isStringArray = typeof array[0] === 'string';
@@ -144,7 +175,7 @@ export function Purchase({setPurchase, names, sendToCart, totalPrice}: Purchase)
                         const isTimeNotSelected = selectedTime === '';
 
                         if(!isTimeNotSelected && !isPhoneEmpty){
-
+                            handlePaymentProcess();
                         }
                         else{
                             if (Platform.OS === 'web') {
@@ -163,18 +194,6 @@ export function Purchase({setPurchase, names, sendToCart, totalPrice}: Purchase)
             >
                 ←
             </Text>
-            <View
-                style={{display: 'none'}}
-            >
-                <Payment
-                    names = {names}
-                    phoneNumber = {phoneNumber}
-                    location = {location}
-                    selectedTime = {selectedTime}
-                    sendToCart = {sendToCart}
-                    totalPrice = {totalPrice}
-                />
-            </View>
         </View>
         </>
     );

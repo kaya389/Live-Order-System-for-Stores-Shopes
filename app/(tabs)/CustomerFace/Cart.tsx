@@ -2,19 +2,21 @@ import { Dispatch, SetStateAction, use, useState } from 'react';
 
 import {View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView, Alert, Platform} from 'react-native';
 
-import { Purchase } from './Purchase';
+import Purchase from './Purchase';
 
-import {Product} from './products';
+import {Product} from './_products';
 
 import kickBlackPenIcon from '../../../assets/images/kick-black-pen-icon.jpeg';
 
 interface CartProps{
     sendToCart: Product[];
     setIsCartPressed: Dispatch<SetStateAction<boolean>>;
-    setSendToCart: Dispatch<SetStateAction<Product[]>>
+    setSendToCart: Dispatch<SetStateAction<Product[]>>;
+    setPages: Dispatch<SetStateAction<boolean>>;
+    setOrderDone: Dispatch<SetStateAction<boolean>>;
 }
 
-export function Cart({setIsCartPressed, sendToCart, setSendToCart}:CartProps){
+export default function Cart({setIsCartPressed, sendToCart, setSendToCart, setPages, setOrderDone}:CartProps){
     const [names, setNames] = useState<string[]>([]);
     const [purchase, setPurchase] = useState(false);
 
@@ -133,6 +135,8 @@ export function Cart({setIsCartPressed, sendToCart, setSendToCart}:CartProps){
                         names={names} 
                         sendToCart={sendToCart}
                         totalPrice={totalPrice}
+                        setPages = {setPages}
+                        setOrderDone = {setOrderDone}
                     />
                 )
                 :

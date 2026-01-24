@@ -1,6 +1,7 @@
 import { ImageSource, ImageSourcePropType } from "react-native"
 
 export interface Product {
+    id: number;
     name: string,
     drink: string,
     price: string,
@@ -9,6 +10,7 @@ export interface Product {
 }
 export const products : Product[] = [
     {
+        id: 1,
         name :'The Hypothesis',
         drink: 'Espresso',
         price: '₹215',
@@ -16,6 +18,7 @@ export const products : Product[] = [
         explanation: 'A concentrated shot of pure,\nunadulterated coffee goodness.\nThe starting point for many great\nexperiments.'
     },   
     {
+        id: 2,
         name: 'The Dilution',
         drink: 'Americano',
         price: '₹235',
@@ -23,6 +26,7 @@ export const products : Product[] = [
         explanation: 'Carefully diluted with hot water to\ncreate a longer, smoother\nexperience. Perfect for those\n all-night study sessions.'
     },
     {
+        id: 3,
         name: 'The Milky Way',
         drink: 'Latte',
         price: '₹265',
@@ -30,6 +34,7 @@ export const products : Product[] = [
         explanation: 'Our smooth espresso swirled with\nsteamed milk, topped with a\ndelicate layer of foam. A creamy\n galaxy in a cup.'
     },
     {
+        id: 4,
         name: 'The Stratosphere',
         drink: 'Cappucino',
         price: '₹260',
@@ -37,6 +42,7 @@ export const products : Product[] = [
         explanation: 'Equal parts espresso, steamed\nmilk, and frothy foam. A perfectly\nbalanced blend, reaching new\nheights of flavor.'
     },
     {
+        id: 5,
         name: 'The Dark Matter\nFusion',
         drink: 'Mocha',
         price: '₹315',
@@ -44,6 +50,7 @@ export const products : Product[] = [
         explanation: 'A rich fusion of espresso,\ndecadent chocolate, and steamed\nmilk. A mysterious and irresistible\nforce.'
     },
     {
+        id: 6,
         name: 'The Slow\nReaction',
         drink: 'Cold Brew',
         price: '₹285',

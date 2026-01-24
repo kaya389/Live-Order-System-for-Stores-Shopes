@@ -1,0 +1,1350 @@
+﻿========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\.vscode\extensions.json
+========================================
+{ "recommendations": ["expo.vscode-expo-tools"] }
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\.vscode\settings.json
+========================================
+{
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit",
+    "source.sortMembers": "explicit"
+  }
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\AdminFace\AdminPanel.tsx
+========================================
+import {useState} from 'react'
+
+import { TextInput, TouchableOpacity, View, Platform, Alert, Text, ScrollView, StyleSheet} from "react-native";
+
+import { LiveOrders } from './LiveOrders';
+import { OldOrders } from './OldOrders';
+import { EditStore } from './EditStore';
+
+import { Product } from '../CustomerFace/products';
+
+interface AdminPanel{
+    names: string[];
+    phoneNumber: string;
+    location: string;
+    time: string;
+    sendToCart: Product[];
+    totalPrice: number;
+}
+
+export function AdminPanel({names, phoneNumber, location, time, sendToCart, totalPrice}: AdminPanel){
+    const [enteredCode, setEnteredCode] = useState('');
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [whichTab, setWhichTab] = useState('l');
+
+    const handleSubmit = () =>{
+        if(enteredCode === '123'){
+            setIsAdmin(true);
+        }else{
+            if (Platform.OS === 'web') {
+                alert('wrong password');
+            } else {
+                Alert.alert('error', 'wrong password');
+            }
+        }
+    }
+    return(
+        <>  
+        {!isAdmin?(
+            <View
+                style={{
+                    position: 'absolute',
+                    paddingRight: '550%',
+                    transform: 'translateX(5%)',
+                    top: 300
+                }}
+            >
+                Enter admin password
+                <TextInput
+                    style={{
+                        borderWidth: 2,
+                        borderColor: 'black',
+                    }}
+                    onChangeText={(text)=>setEnteredCode(text)}
+                    value={enteredCode}
+                />
+                <TouchableOpacity
+                    style={{
+                        borderColor: 'gray',
+                        borderWidth: 3,
+                        marginTop: 3,
+                        width: 60
+                    }}
+                    onPress={handleSubmit}
+                >
+                    Submit
+                </TouchableOpacity>
+            </View>
+        )
+        :
+        (
+            <>
+                <View style={styles.adminDashboard}>
+                    <View style={styles.editOldLive}>
+                        <TouchableOpacity
+                            style={[
+                                whichTab === 'e' ? styles.tabButtonPressed : styles.tabButton
+                            ]}
+                            onPress={()=>{setWhichTab('e')}}
+                        >
+                            <Text 
+                                style={[
+                                    whichTab === 'e' ? styles.titlePressed : styles.title
+                                ]}
+                            >
+                                Edit Store
+                            </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[
+                                whichTab === 'o' ? styles.tabButtonPressed : styles.tabButton
+                            ]}
+                            onPress={()=>{setWhichTab('o')}}
+                        >
+                            <Text
+                                style={[
+                                    whichTab === 'o' ? styles.titlePressed : styles.title
+                                ]}
+                            >
+                                Old Orders
+                            </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[
+                                whichTab === 'l' ? styles.tabButtonPressed : styles.tabButton
+                            ]}
+                            onPress={()=>{setWhichTab('l')}}
+                        >
+                            <Text
+                                style={[
+                                    whichTab === 'l' ? styles.titlePressed : styles.title
+                                ]}
+                            >
+                                Live Orders
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                    <ScrollView style={styles.tabContent}>
+                        {whichTab === 'e'&&
+                            <EditStore/>
+                        }
+
+                        {whichTab === 'o' &&
+                            <OldOrders/>
+                        }
+
+                        {whichTab === 'l' && phoneNumber !== '' &&
+                            <LiveOrders
+                                names = {names}
+                                phoneNumber = {phoneNumber}
+                                location = {location}
+                                time = {time}
+                                sendToCart = {sendToCart}
+                                totalPrice = {totalPrice}
+                            />
+                        }
+                    </ScrollView>
+                </View>
+            </>
+        )
+        }
+        </>
+    );
+}
+
+const styles = StyleSheet.create({
+    adminDashboard: {
+        display: 'flex',
+        flexDirection: 'column'
+    },
+    editOldLive: {
+        flexDirection: 'row',
+        gap: 20,
+        position: 'absolute',
+        right:'64%',
+        transform: 'translateX(50%)',
+    },
+    tabButton: {
+        borderLeftColor: '#231305',
+        borderLeftWidth: 2,
+        padding: 10
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#231305'
+    },
+    tabButtonPressed: {
+        padding: 10,
+        backgroundColor: '#231305'
+    },
+    titlePressed: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#f7f1db'
+    },
+    tabContent: {
+        flex: 1,
+        top: 50,
+        borderTopColor: '#231305',
+        borderTopWidth: 2,
+    }
+});
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\AdminFace\EditStore.tsx
+========================================
+export function EditStore(){
+    return(
+        <>
+        </>
+    );
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\AdminFace\LiveOrders.tsx
+========================================
+import { ScrollView, Text, View } from "react-native";
+
+import { Product } from "../CustomerFace/products";
+
+interface LiveOrders{
+    names: string[];
+    phoneNumber: string;
+    location: string;
+    time: string;
+    sendToCart: Product[];
+    totalPrice: number;
+}
+
+export function LiveOrders({names, phoneNumber, location, time, sendToCart, totalPrice}: LiveOrders){
+    return(
+        <>  
+            <ScrollView>
+                <Text>{names?.[0]||'No new order'}</Text>
+                <Text>{phoneNumber}</Text>
+                <Text>{location}</Text>
+                <Text>{time}</Text>
+                {sendToCart?.map((item)=>(<Text>{item.name}</Text>))}
+                <Text>{totalPrice}</Text>
+            </ScrollView>
+        </>
+    );
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\AdminFace\OldOrders.tsx
+========================================
+export function OldOrders(){
+    return(
+        <>
+        </>
+    );
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\CustomerFace\calculatePickUpTime.ts
+========================================
+export const calculatePickUpTime = (minutesToAdd: number) => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + minutesToAdd); 
+
+  const hours = now.getHours().toString().padStart(2, '0');
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+
+  return `${hours}:${minutes}`;
+};
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\CustomerFace\Cart.tsx
+========================================
+import { Dispatch, SetStateAction, use, useState } from 'react';
+
+import {View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView, Alert, Platform} from 'react-native';
+
+import { Purchase } from './Purchase';
+
+import {Product} from './products';
+
+import kickBlackPenIcon from '../../../assets/images/kick-black-pen-icon.jpeg';
+
+interface CartProps{
+    sendToCart: Product[];
+    setIsCartPressed: Dispatch<SetStateAction<boolean>>;
+    setSendToCart: Dispatch<SetStateAction<Product[]>>;
+    setPages: Dispatch<SetStateAction<boolean>>;
+    setOrderDone: Dispatch<SetStateAction<boolean>>;
+}
+
+export function Cart({setIsCartPressed, sendToCart, setSendToCart, setPages, setOrderDone}:CartProps){
+    const [names, setNames] = useState<string[]>([]);
+    const [purchase, setPurchase] = useState(false);
+
+    const handleNameChange = (index:number, text:string)=>{
+        const newNames = [...names];
+        newNames[index] = text;
+        setNames(newNames);
+    };
+
+    const totalPrice = sendToCart.reduce((sum, item) => {
+        const price = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0;
+        return sum + price;
+    }, 0);
+
+    return(
+        <>
+            <View style={styles.customerUI}>
+                {sendToCart.length !== 0 ?(
+                    <>
+                    <ScrollView>
+                    {sendToCart.map((item, index)=>(
+                        <View style={styles.list} key={index}>
+                            <View style={styles.namePrice}>
+                                <Text style={styles.name}>{item.name}</Text>
+                                <View style={{flexDirection: 'row'}}>
+                                    <Text style={styles.text}>{item.price}</Text>
+                                    <TouchableOpacity
+                                        onPress={()=>{
+                                            const newCart = sendToCart.filter((_, i)=>i !== index)
+                                            setSendToCart(newCart);
+                                            const newNames = names.filter((_, i)=>i!==index);
+                                            setNames(newNames);
+                                        }}
+                                    >
+                                        <Text style={{color: 'red', padding: 5}}>
+                                            delete this one
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder='enter name you want on your cup'
+                                    onChangeText={(text)=>{
+                                        handleNameChange(index, text);
+                                    }}
+                                    value={names[index] || ''}
+                                />
+                                <View
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'row',
+                                        paddingTop: 15
+                                    }}
+                                >
+                                    <TouchableOpacity
+                                        style={{
+                                            borderBottomWidth: 3, 
+                                            borderColor: '#918c7a', 
+                                            borderStyle: 'solid',
+                                            marginLeft: 5
+                                        }}
+                                        onPress={()=>{
+                                            const targetName = names[index] || "";
+                                            const updatedNames = sendToCart.map(()=>targetName);
+                                            setNames(updatedNames);
+                                        }}
+                                    >
+                                        <Text>Apply same name to all</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+                            <Image style={styles.listImage} source={item.path}/>
+                        </View>
+                    ))}
+                    </ScrollView>
+                    <TouchableOpacity
+                        style={styles.purchase}
+                        onPress={()=>{
+                            const hasEmptyName = sendToCart.some((_, index) => !names[index]);
+                            if(!hasEmptyName)
+                            setPurchase(true)
+                            else{
+                                if (Platform.OS === 'web') {
+                                    alert('please enter your name to be written on cup');
+                                } else {
+                                    Alert.alert('missing info', 'please enter your name...');
+                                }
+                            }
+                        }}
+                    >
+                        <Text style={styles.title}>Purchase! â‚¹{totalPrice}</Text>
+                    </TouchableOpacity>
+                    </>
+                )
+                :
+                (
+                    <>
+                        <View style={{padding:90}}>
+                            <View style={styles.namePrice}>
+                                <Text style={styles.name}>you didn't add any item to cart</Text>
+                            </View>
+                            <Image style={styles.listImage} source={kickBlackPenIcon}/>
+                        </View>
+                    </>
+                )
+                }
+                <Text
+                    onPress={()=>{setIsCartPressed(false)}}
+                    style={styles.bottom}
+                >
+                    â†
+                </Text>
+                {purchase?(
+                    <Purchase 
+                        setPurchase={setPurchase} 
+                        names={names} 
+                        sendToCart={sendToCart}
+                        totalPrice={totalPrice}
+                        setPages = {setPages}
+                        setOrderDone = {setOrderDone}
+                    />
+                )
+                :
+                (
+                    <></>
+                )
+                }
+            </View>
+        </>
+    );
+}
+
+const styles = StyleSheet.create({
+    customerUI: {
+        display: 'flex',
+        flex: 1
+    },
+    list: {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 50,
+        paddingBottom: 20,
+        paddingTop: 10,
+        alignItems: 'center',
+        borderBottomWidth: 3, 
+        borderBottomColor: '#918c7a', 
+        borderStyle: 'solid', 
+    },
+    listImage: {
+        height: 150,
+        width: 120
+    },
+    namePrice: {
+        paddingLeft: 10
+    },
+    input: {
+        width: 240,
+        fontSize: 15,
+        borderWidth: 3, 
+        borderColor: '#918c7a', 
+        borderStyle: 'solid',
+        padding: 2,
+        borderRadius: 10,
+        marginTop: 10
+    },
+    text: {
+        fontSize: 20
+    },
+    name: {
+        fontSize: 25,
+        fontWeight: 'bold'
+    },
+    bottom: {
+        position: 'absolute',
+        bottom: 1,
+        fontSize: 100
+    },
+    purchase:{
+        backgroundColor: '#d7975e',
+        width: 200,
+        borderRadius: 10,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 40,
+        position: 'absolute',
+        bottom: 10,
+        marginRight: '50%',
+        transform: 'translateX(50%)'
+    },
+    title: {
+        fontWeight: 'bold',
+        fontSize: 20
+    }
+});
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\CustomerFace\CustomerUI.tsx
+========================================
+import {useState, Dispatch, SetStateAction} from 'react';
+
+import { StyleSheet, View, Text, Image, TouchableOpacity, ScrollView, ImageSourcePropType } from 'react-native';
+
+import {Cart} from './Cart';
+
+import { products } from './products';
+
+import kickWoodyIcon from '../../../assets/images/kick-woody-icon.png';
+import cartImage from '../../../assets/images/cart.png'
+
+interface CustomerProps{
+  setPages: Dispatch<SetStateAction<boolean>>;
+  setOrderDone: Dispatch<SetStateAction<boolean>>;
+}
+export function CustomerUI({setPages, setOrderDone}:CustomerProps){
+  interface Product {
+      name: string,
+      drink: string,
+      price: string,
+      path: ImageSourcePropType,
+      explanation: string
+  }
+
+  const [isCartPressed, setIsCartPressed] = useState(false);
+  const [sendToCart, setSendToCart] = useState<(Product)[]>([]);
+  const [multiProduct, setMultiProduct] = useState<number[]>([]);
+  
+  const handleMultiProduct = (oldValue:number, sign:string, index:number)=>{
+    if(sign === '-'){
+      if(oldValue <= 0){
+        return 1;
+      }
+      const newValue = [...multiProduct];
+      newValue[index] = oldValue - 1;
+      setMultiProduct(newValue);
+      return oldValue-1;
+    }
+    const newValue = [...multiProduct];
+    newValue[index] = oldValue + 1;
+    setMultiProduct(newValue);
+    return oldValue + 1;
+  };
+
+  return(
+      <>
+      {!isCartPressed ?(
+        <View style={styles.customerUI}>
+          <View style={styles.presentContainer}>
+              <TouchableOpacity
+                onPress={()=>{setIsCartPressed(true)}}
+                style={styles.cartButton}
+              >
+                <Text style={styles.overLay}>{sendToCart.length}</Text>
+                <Image style={styles.cartImage} source={cartImage}/>
+              </TouchableOpacity>
+              <Text style={styles.title}>What would you like?..</Text>
+              <Image source={kickWoodyIcon} style={styles.image}/>
+          </View>
+          <ScrollView style={styles.product}>
+            {products.map((item, index)=>(
+              <View style={styles.list} key={index}>
+                <Image style={styles.listImage} source={item.path}/>
+                <View>
+                  <Text style={styles.text}>{item.drink}</Text>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.text}>{item.explanation}</Text>
+                  <View style={styles.priceAndButton}>
+                    <Text style={styles.text}>{item.price}</Text>
+                    <TouchableOpacity
+                      onPress={()=>{
+                        const count = multiProduct[index] || 1;
+                        const itemsToAdd = Array(count).fill(item);
+
+                        setSendToCart((prevCart) => [...prevCart, ...itemsToAdd]);
+                        
+                        handleMultiProduct(1, 'set', index);
+                      }}
+                      style={styles.addToCart}
+                    >
+                      <Text>
+                        Add to Cart
+                      </Text>
+                    </TouchableOpacity>
+                    <View style={{flexDirection: 'row', gap: 5}}>
+                      <TouchableOpacity
+                        onPress={()=>{handleMultiProduct(multiProduct[index] || 1, '-', index)}}
+                      >
+                          <Text style={{color: '#f7f1db'}}>-</Text>
+                      </TouchableOpacity>
+                      <Text style={{color: '#f7f1db'}}>{}
+                        {multiProduct[index] || 1}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={()=>{handleMultiProduct(multiProduct[index] || 1, '+', index)}}  
+                      >
+                        <Text style={{color: '#f7f1db'}}>+</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+          <Text
+            onPress={()=>{setPages(false)}}
+            style={styles.bottom}
+          >
+            â†
+          </Text>
+        </View>
+      ):
+      (
+        <Cart 
+          setIsCartPressed = {setIsCartPressed}
+          sendToCart = {sendToCart}
+          setSendToCart = {setSendToCart}
+          setPages = {setPages}
+          setOrderDone = {setOrderDone}
+
+        />
+      )
+      }
+      </>
+  );
+}
+
+const styles = StyleSheet.create({
+  customerUI: {
+    display: 'flex',
+    flex: 1
+  },
+  presentContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingRight: 30,
+    paddingLeft: 30,
+    borderBottomWidth: 3, 
+    borderBottomColor: '#f7f1db', 
+    borderStyle: 'solid', 
+    paddingBottom: 10,
+    backgroundColor: '#f7f1db',
+    height: 90
+  },
+  cartButton: {
+    height: 40,
+    width: 40,
+    paddingTop: 20,
+  },
+  overLay: {
+    position: 'absolute',
+    top: 20,
+    left: 30
+  },
+  cartImage: {
+    height: 40,
+    width: 60
+  },
+  title: {
+    color: '#231305',
+    paddingTop: 7,
+    fontSize: 25,
+    display: 'flex',
+    fontWeight: 'bold',
+    paddingLeft: 40
+  },
+  image: {
+    height: 100,
+    width: 100,
+    transform: 'translateY(-10px)'
+  },
+  product: {
+    flex: 1,
+    backgroundColor: '#231305'
+  },
+  list: {
+    color: '#f7f1db',
+    display: 'flex',
+    flexDirection: 'row',
+    paddingLeft: 30,
+    gap: 50,
+    paddingBottom: 20,
+    paddingTop: 10,
+    alignItems: 'center'
+  },
+  listImage: {
+    height: 150,
+    width: 100
+  },
+  text: {
+    color: '#f7f1db'
+  },
+  name: {
+    color: '#f7f1db',
+    fontSize: 25,
+    fontWeight: 'bold'
+  },
+  priceAndButton: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10
+  },
+  addToCart:{
+    marginTop: 10,
+    backgroundColor: '#905827',
+    width: 85,
+    borderRadius: 10,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 25
+  },
+  bottom: {
+    position: 'absolute',
+    bottom: 0,
+    fontSize: 100,
+    color: 'white'
+  }
+});
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\CustomerFace\products.ts
+========================================
+import { ImageSource, ImageSourcePropType } from "react-native"
+
+export interface Product {
+    name: string,
+    drink: string,
+    price: string,
+    path: ImageSourcePropType,
+    explanation: string
+}
+export const products : Product[] = [
+    {
+        name :'The Hypothesis',
+        drink: 'Espresso',
+        price: 'â‚¹215',
+        path: require('../../../assets/images/the-hypothesis.png'), 
+        explanation: 'A concentrated shot of pure,\nunadulterated coffee goodness.\nThe starting point for many great\nexperiments.'
+    },   
+    {
+        name: 'The Dilution',
+        drink: 'Americano',
+        price: 'â‚¹235',
+        path: require('../../../assets/images/the-dilution.png'), 
+        explanation: 'Carefully diluted with hot water to\ncreate a longer, smoother\nexperience. Perfect for those\n all-night study sessions.'
+    },
+    {
+        name: 'The Milky Way',
+        drink: 'Latte',
+        price: 'â‚¹265',
+        path: require('../../../assets/images/the-milky-way.png'), 
+        explanation: 'Our smooth espresso swirled with\nsteamed milk, topped with a\ndelicate layer of foam. A creamy\n galaxy in a cup.'
+    },
+    {
+        name: 'The Stratosphere',
+        drink: 'Cappucino',
+        price: 'â‚¹260',
+        path: require('../../../assets/images/the-stratosphere.png'), 
+        explanation: 'Equal parts espresso, steamed\nmilk, and frothy foam. A perfectly\nbalanced blend, reaching new\nheights of flavor.'
+    },
+    {
+        name: 'The Dark Matter\nFusion',
+        drink: 'Mocha',
+        price: 'â‚¹315',
+        path: require('../../../assets/images/the-dark-matter-fusion.png'), 
+        explanation: 'A rich fusion of espresso,\ndecadent chocolate, and steamed\nmilk. A mysterious and irresistible\nforce.'
+    },
+    {
+        name: 'The Slow\nReaction',
+        drink: 'Cold Brew',
+        price: 'â‚¹285',
+        path: require('../../../assets/images/the-slow-reaction.png'), 
+        explanation: 'Coffee steeped for hours in cold\nwater, resulting in a super\nsmooth, low-acid concentrate. A\npatiently crafted masterpiece.'
+    }
+]
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\CustomerFace\Purchase.tsx
+========================================
+import { Dispatch, SetStateAction, useState } from 'react';
+
+import {View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Alert} from 'react-native';
+
+import {Payment} from '../Payment';
+
+import { calculatePickUpTime } from './calculatePickUpTime';
+import {Product} from './products';
+
+interface Purchase{
+    setPurchase: Dispatch<SetStateAction<boolean>>;
+    names: string[];
+    sendToCart: Product[];
+    totalPrice: number;
+    setPages: Dispatch<SetStateAction<boolean>>;
+    setOrderDone: Dispatch<SetStateAction<boolean>>;
+}
+export function Purchase({setPurchase, names, sendToCart, totalPrice, setPages, setOrderDone}: Purchase){
+    const [location, setLocation] = useState<string>('Sec 13 Parking Hisar');
+    const [selectedTime, setSelectedTime] = useState(calculatePickUpTime(20));
+    const [phoneNumber, setPhoneNumber] = useState('');
+
+    const groupedItems = (array:any): Record<string, number>=>{
+        const isStringArray = typeof array[0] === 'string';
+
+        return array.reduce((acc:any, item:any) => { //fix any
+            const key = isStringArray ? item : item.name;
+            acc[key] = (acc[key] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+    };
+
+    interface RadioButtonProps {
+        location: string;
+        value: string;
+        selectedValue: string;
+        onPress: (val: string) => void;
+    }
+
+    const RadioButton = ({location, value, selectedValue, onPress}: RadioButtonProps) =>{
+        return(
+            <TouchableOpacity 
+                style={styles.radioContainer} 
+                onPress={() => {
+                    return onPress(value);
+                }}
+            >
+                <View style={styles.outerCircle}>
+                    {selectedValue === value && <View style={styles.innerCircle}/>}
+                </View>
+                <Text style={styles.radioLabel}>{location}</Text>
+            </TouchableOpacity>
+        );
+    }
+
+    return(
+        <>
+        <View
+            style={{
+                backgroundColor: '#231305',
+                width: 350,
+                height: 600,
+                position: 'absolute',
+                marginTop: '20%',
+                marginLeft: '50%',
+                transform: 'translateX(-50%)',
+                borderWidth: 20, 
+                borderColor: '#918c7a', 
+                borderStyle: 'solid', 
+            }}
+        >
+            <Text
+                style={styles.hello}
+            >   
+                <Text
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 4
+                    }}
+                >
+                    Hello dear
+                        {Object.entries(groupedItems(names)).map(([name, count], index) => (
+                            <Text key={index}>
+                                {name} {count > 1 ? `x${count}` : ""}{index < Object.keys(groupedItems(names)).length - 1 ? ", " : ""}
+                            </Text>
+                        ))}
+                </Text>
+                <Text 
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 4
+                    }}
+                >Your order: 
+                    {Object.entries(groupedItems(sendToCart)).map(([name, count], index) => (
+                        <Text key={index}>
+                            {name} {count > 1 ? `x${count}` : ""}{index < Object.keys(groupedItems(sendToCart)).length - 1 ? ", " : ""}
+                        </Text>
+                    ))}
+                </Text>
+            </Text>
+
+            <Text
+                style={styles.hello}
+            >
+                Choose pick-up location you want
+                <RadioButton 
+                    location={location}
+                    value={`${location}`}
+                    selectedValue={location} 
+                    onPress={setLocation}
+                />
+            </Text>
+            <Text
+                style={styles.pickTime}
+            >
+                Choose pick-up time you want
+                {[20, 30, 40, 60].map((mins) => (
+                        <RadioButton 
+                            key={mins}
+                            location={`${calculatePickUpTime(mins)}m`}
+                            value={calculatePickUpTime(mins)}
+                            selectedValue={selectedTime} // Zaman state'ine bakmalÄ±
+                            onPress={setSelectedTime}    // Zaman state'ini gÃ¼ncellemeli
+                        />
+                ))}
+            </Text>
+            <TextInput
+                style={styles.input}
+                placeholder='enter your phone number please'
+                onChangeText={(text)=>setPhoneNumber(text)}
+                value={phoneNumber}
+            />
+            <Text
+                style={styles.totalPrice}
+            >   
+                <Text>
+                    Total: â‚¹{totalPrice}
+                </Text>
+            </Text>
+            <TouchableOpacity
+                    style={styles.purchase}
+                    onPress={()=>{
+                        const isPhoneEmpty = phoneNumber.trim() === '';
+                        const isTimeNotSelected = selectedTime === '';
+
+                        if(!isTimeNotSelected && !isPhoneEmpty){
+                            setPages(false);
+                            setOrderDone(true);
+                        }
+                        else{
+                            if (Platform.OS === 'web') {
+                                alert('please chose pickup options or enter your phone number...');
+                            } else {
+                                Alert.alert('missing info', 'please chose pickup options or enter your phone number...');
+                            }
+                        }
+                    }}
+                >
+                    <Text>Go To Payment</Text>
+                </TouchableOpacity>
+            <Text
+                onPress={()=>{setPurchase(false)}}
+                style={styles.bottom}
+            >
+                â†
+            </Text>
+            <View
+                style={{display: 'none'}}
+            >
+                <Payment
+                    names = {names}
+                    phoneNumber = {phoneNumber}
+                    location = {location}
+                    selectedTime = {selectedTime}
+                    sendToCart = {sendToCart}
+                    totalPrice = {totalPrice}
+                />
+            </View>
+        </View>
+        </>
+    );
+}
+
+const styles = StyleSheet.create({
+    hello: {
+        fontSize: 20,
+        color: '#918c7a',
+        borderBottomWidth: 3, 
+        borderBottomColor: '#918c7a', 
+        borderStyle: 'solid',
+        padding: 10,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 5
+    },
+    radioContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: 2
+    },
+    outerCircle: {
+        height: 24,
+        width: 24,
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: '#905827', // Kahve tonun
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 1,
+    },
+    innerCircle: {
+        height: 10,
+        width: 10,
+        borderRadius: 6,
+        backgroundColor: '#905827', // SeÃ§ilince dolan renk
+    },
+    radioLabel: {
+        color: '#f7f1db',
+        fontSize: 16,
+    },
+    pickTime: {
+        fontSize: 20,
+        color: '#918c7a',
+        borderBottomWidth: 3, 
+        borderBottomColor: '#918c7a', 
+        borderStyle: 'solid',
+        padding: 10,
+    },
+    input: {
+        color: '#918c7a',
+        width: '100%',
+        fontSize: 20,
+        borderWidth: 3, 
+        borderColor: '#918c7a', 
+        borderStyle: 'solid',
+        padding: 2,
+        borderRadius: 10,
+        marginTop: 10
+    },
+    totalPrice: {
+        fontSize: 20,
+        color: '#918c7a',
+        borderBottomWidth: 3, 
+        borderBottomColor: '#918c7a', 
+        borderStyle: 'solid',
+        padding: 10,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    purchase:{
+        backgroundColor: '#d7975e',
+        width: 200,
+        borderRadius: 10,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 40,
+        position: 'absolute',
+        bottom: 10,
+        marginRight: '50%',
+        transform: 'translateX(50%)'
+    },
+    bottom: {
+        fontSize: 100,
+        color: 'white'
+    }
+})
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\index.tsx
+========================================
+import {useEffect, useState} from 'react';
+
+import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
+
+import { CustomerUI } from './CustomerFace/CustomerUI';
+import {AdminPanel} from './AdminFace/AdminPanel';
+import { Payment } from './Payment';
+
+import kickMinimalIcon from '../../assets/images/kick-minimal-icon.jpeg';
+
+export default function TabOneScreen() {
+  const [pages, setPages] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [orderDone, setOrderDone] = useState(false);
+
+  useEffect(()=>{
+    const timer = setTimeout(()=>{
+      setOrderDone(false);
+    }, 7000);
+    
+    return ()=>clearTimeout(timer);
+  }, [orderDone]);
+
+  return (
+    <>
+    {!isAdmin?(
+      !pages ?(
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={()=>{
+                setIsAdmin(true);
+              }}
+            >
+              admin?
+            </TouchableOpacity>
+          </View>
+          <View style={styles.presentContainer}>
+            <Text style={styles.title}>Welcome to Kinetick Kick</Text>
+            <Image style={styles.image} source={kickMinimalIcon}/>
+          </View>
+          <View style={styles.bottom}>
+            <TouchableOpacity
+              onPress={()=>setPages(true)}
+            >
+            â†’
+            </TouchableOpacity>
+          </View>
+          {orderDone && (
+            <View
+              style={{
+                backgroundColor: '#231305',
+                width: 350,
+                height: 300,
+                position: 'absolute',
+                marginTop: '40%',
+                marginLeft: '50%',
+                transform: 'translateX(-50%)',
+                borderWidth: 20, 
+                borderColor: '#918c7a', 
+                borderStyle: 'solid', 
+              }}
+            >
+              <Text
+                style={{
+                  color: '#f7f1db',
+                  paddingTop: 7,
+                  fontSize: 25,
+                  display: 'flex',
+                  fontWeight: 'bold',
+                  padding: 40
+                }}
+              >
+                Your order forwarded to bar, we will let you know.
+              </Text>
+            </View>
+          )}
+        </View>
+      )
+      :
+      (
+        <View style={styles.container}>
+          <CustomerUI setPages = {setPages} setOrderDone={setOrderDone}/>
+        </View>
+      )
+    )
+    :
+    (
+      <View>
+        <AdminPanel/>
+      </View>
+    )
+    }
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  presentContainer: {
+    flex: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 40,
+    display: 'flex',
+    fontWeight: 'bold',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 50
+  },
+  image: {
+    height: 250,
+    width: 250,
+  },
+  header: {
+    flex: 1
+  },
+  bottom: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'flex-end',
+    fontSize: 100
+  },
+  container: {
+    flex: 1,
+    overflow: 'hidden',
+
+  }
+});
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\(tabs)\Payment.tsx
+========================================
+import { Text } from 'react-native';
+
+import {Product} from './CustomerFace/products';
+import { AdminPanel } from './AdminFace/AdminPanel';
+
+interface Payment{
+    names: string[];
+    phoneNumber: string;
+    location: string;
+    selectedTime: string;
+    sendToCart: Product[];
+    totalPrice: number;
+};
+
+export function Payment({
+    names, phoneNumber, location, selectedTime, sendToCart, totalPrice}: Payment){
+
+    const time = selectedTime;
+    
+    return(
+        <>
+            <AdminPanel 
+                names = {names}
+                phoneNumber = {phoneNumber}
+                location = {location}
+                time = {time}
+                sendToCart = {sendToCart}
+                totalPrice = {totalPrice}
+            />
+        </>
+    );
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app\+not-found.tsx
+========================================
+import { Link, Stack } from 'expo-router';
+import { StyleSheet, View, Text } from 'react-native';
+
+export default function NotFoundScreen() {
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Oops!' }} />
+      <View style={styles.container}>
+        <Text style={styles.title}>This screen doesn't exist.</Text>
+
+        <Link href="/" style={styles.link}>
+          <Text style={styles.linkText}>Go to home screen!</Text>
+        </Link>
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  link: {
+    marginTop: 15,
+    paddingVertical: 15,
+  },
+  linkText: {
+    fontSize: 14,
+    color: '#2e78b7',
+  },
+});
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\app.json
+========================================
+{
+  "expo": {
+    "name": "qmw",
+    "slug": "qmw",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "qmw",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\declarations.d.ts
+========================================
+declare module "*.jpg";
+declare module "*.jpeg";
+declare module "*.png";
+declare module "*.svg";
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\package.json
+========================================
+{
+  "name": "qmw",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.1.8",
+    "expo": "~54.0.32",
+    "expo-constants": "~18.0.13",
+    "expo-font": "~14.0.11",
+    "expo-linking": "~8.0.11",
+    "expo-router": "~6.0.22",
+    "expo-splash-screen": "~31.0.13",
+    "expo-status-bar": "~3.0.9",
+    "expo-web-browser": "~15.0.10",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-worklets": "0.5.1",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "react-test-renderer": "19.1.0",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}
+========================================
+FILE: C:\Users\Lenovo\Desktop\iş\portföy\qmw\qmw\tsconfig.json
+========================================
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}

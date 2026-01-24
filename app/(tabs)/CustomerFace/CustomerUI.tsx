@@ -2,24 +2,18 @@ import {useState, Dispatch, SetStateAction} from 'react';
 
 import { StyleSheet, View, Text, Image, TouchableOpacity, ScrollView, ImageSourcePropType } from 'react-native';
 
-import {Cart} from './Cart';
+import Cart from './Cart';
 
-import { products } from './products';
+import { products, Product } from './_products';
 
 import kickWoodyIcon from '../../../assets/images/kick-woody-icon.png';
 import cartImage from '../../../assets/images/cart.png'
 
 interface CustomerProps{
   setPages: Dispatch<SetStateAction<boolean>>;
+  setOrderDone: Dispatch<SetStateAction<boolean>>;
 }
-export function CustomerUI({setPages}:CustomerProps){
-  interface Product {
-      name: string,
-      drink: string,
-      price: string,
-      path: ImageSourcePropType,
-      explanation: string
-  }
+export default function CustomerUI({setPages, setOrderDone}:CustomerProps){
 
   const [isCartPressed, setIsCartPressed] = useState(false);
   const [sendToCart, setSendToCart] = useState<(Product)[]>([]);
@@ -114,6 +108,9 @@ export function CustomerUI({setPages}:CustomerProps){
           setIsCartPressed = {setIsCartPressed}
           sendToCart = {sendToCart}
           setSendToCart = {setSendToCart}
+          setPages = {setPages}
+          setOrderDone = {setOrderDone}
+
         />
       )
       }
