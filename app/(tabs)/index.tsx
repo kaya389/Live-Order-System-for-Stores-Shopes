@@ -2,35 +2,53 @@ import {useState} from 'react';
 
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 
-import { CustomerUI } from './CustomerUI';
+import { CustomerUI } from './CustomerFace/CustomerUI';
+import {AdminPanel} from './AdminFace/AdminPanel';
 
 import kickMinimalIcon from '../../assets/images/kick-minimal-icon.jpeg';
 
 export default function TabOneScreen() {
   const [pages, setPages] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
   return (
     <>
-    {!pages ?(
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity>admin?</TouchableOpacity>
-      </View>
-      <View style={styles.presentContainer}>
-        <Text style={styles.title}>Welcome to Kinetick Kick</Text>
-        <Image style={styles.image} source={kickMinimalIcon}/>
-      </View>
-      <View style={styles.bottom}>
-        <TouchableOpacity
-          onPress={()=>setPages(true)}
-        >
-        →
-        </TouchableOpacity>
-      </View>
-    </View>
-    ):
+    {!isAdmin?(
+      !pages ?(
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={()=>{
+                setIsAdmin(true);
+              }}
+            >
+              admin?
+            </TouchableOpacity>
+          </View>
+          <View style={styles.presentContainer}>
+            <Text style={styles.title}>Welcome to Kinetick Kick</Text>
+            <Image style={styles.image} source={kickMinimalIcon}/>
+          </View>
+          <View style={styles.bottom}>
+            <TouchableOpacity
+              onPress={()=>setPages(true)}
+            >
+            →
+            </TouchableOpacity>
+          </View>
+        </View>
+      )
+      :
+      (
+        <View style={styles.container}>
+          <CustomerUI setPages = {setPages}/>
+        </View>
+      )
+    )
+    :
     (
-      <View style={styles.container}>
-        <CustomerUI />
+      <View>
+        <AdminPanel/>
       </View>
     )
     }
