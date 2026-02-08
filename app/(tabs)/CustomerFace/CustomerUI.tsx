@@ -1,23 +1,38 @@
-import {useState, Dispatch, SetStateAction} from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 
-import { StyleSheet, View, Text, Image, TouchableOpacity, ScrollView, ImageSourcePropType } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+
+import { api } from '../../services/_api';
 
 import Cart from './Cart';
 
-import { products, Product } from './_products';
-
+import cartImage from '../../../assets/images/cart.png';
 import kickWoodyIcon from '../../../assets/images/kick-woody-icon.png';
-import cartImage from '../../../assets/images/cart.png'
 
 interface CustomerProps{
   setPages: Dispatch<SetStateAction<boolean>>;
   setOrderDone: Dispatch<SetStateAction<boolean>>;
+  openStore: boolean
 }
-export default function CustomerUI({setPages, setOrderDone}:CustomerProps){
-
+export default function CustomerUI({setPages, setOrderDone, openStore}:CustomerProps){
+  const [products, setProducts] = useState<any[]>([]);
   const [isCartPressed, setIsCartPressed] = useState(false);
-  const [sendToCart, setSendToCart] = useState<(Product)[]>([]);
+  const [sendToCart, setSendToCart] = useState<any[]>([]);
   const [multiProduct, setMultiProduct] = useState<number[]>([]);
+
+  const fetchProducts = async () => {
+      try{
+          const response = await api.get('/Products');
+          setProducts(response.data);
+      }
+      catch(error){
+          console.error(error);
+      };
+  };
+      //fetch product from database
+  useEffect(()=>{
+      fetchProducts();
+  }, []);
   
   const handleMultiProduct = (oldValue:number, sign:string, index:number)=>{
     if(sign === '-'){
@@ -41,7 +56,10 @@ export default function CustomerUI({setPages, setOrderDone}:CustomerProps){
         <View style={styles.customerUI}>
           <View style={styles.presentContainer}>
               <TouchableOpacity
-                onPress={()=>{setIsCartPressed(true)}}
+                onPress={()=>{
+                  if(openStore)
+                    setIsCartPressed(true)
+                }}
                 style={styles.cartButton}
               >
                 <Text style={styles.overLay}>{sendToCart.length}</Text>
@@ -53,11 +71,19 @@ export default function CustomerUI({setPages, setOrderDone}:CustomerProps){
           <ScrollView style={styles.product}>
             {products.map((item, index)=>(
               <View style={styles.list} key={index}>
-                <Image style={styles.listImage} source={item.path}/>
+                <Image 
+                  style={styles.listImage} 
+                  source={{ uri: `data:image/jpeg;base64,${item.base64Image}` }}
+                />
                 <View>
                   <Text style={styles.text}>{item.drink}</Text>
                   <Text style={styles.name}>{item.name}</Text>
-                  <Text style={styles.text}>{item.explanation}</Text>
+                  <TextInput
+                      multiline={true} // Çoklu satıra izin ver
+                      textAlignVertical="top" // Yazı en tepeden başlasın (Android için önemli)
+                      style={[styles.text, styles.input]}
+                      defaultValue={item.description}
+                  />
                   <View style={styles.priceAndButton}>
                     <Text style={styles.text}>{item.price}</Text>
                     <TouchableOpacity
@@ -129,12 +155,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingRight: 30,
     paddingLeft: 30,
+    paddingTop: 30,
     borderBottomWidth: 3, 
     borderBottomColor: '#f7f1db', 
     borderStyle: 'solid', 
     paddingBottom: 10,
     backgroundColor: '#f7f1db',
-    height: 90
+    height: 110
   },
   cartButton: {
     height: 40,
@@ -182,7 +209,9 @@ const styles = StyleSheet.create({
     width: 100
   },
   text: {
-    color: '#f7f1db'
+    color: '#f7f1db',
+    flexShrink: 1,
+    flexWrap: 'wrap',
   },
   name: {
     color: '#f7f1db',
@@ -207,8 +236,11 @@ const styles = StyleSheet.create({
   },
   bottom: {
     position: 'absolute',
-    bottom: 0,
+    bottom: 40,
     fontSize: 100,
     color: 'white'
+  },
+  input: {
+    width: 200
   }
 });

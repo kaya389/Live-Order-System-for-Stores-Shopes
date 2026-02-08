@@ -1,11 +1,11 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 
-import {View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Alert} from 'react-native';
+import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { api } from '../../services/_api';
 
 import { calculatePickUpTime } from './_calculatePickUpTime';
-import {Product} from './_products';
+import { Product } from './_products';
 
 interface Purchase{
     setPurchase: Dispatch<SetStateAction<boolean>>;
@@ -16,36 +16,79 @@ interface Purchase{
     setOrderDone: Dispatch<SetStateAction<boolean>>;
 }
 export default function Purchase({setPurchase, names, sendToCart, totalPrice, setPages, setOrderDone}: Purchase){
-    const [location, setLocation] = useState<string>('Sec 13 Parking Hisar');
     const [selectedTime, setSelectedTime] = useState(calculatePickUpTime(20));
     const [phoneNumber, setPhoneNumber] = useState('');
+    const [days, setDays] = useState<any[]>([]);
+    const [chosenLocation, setChosenLocation] = useState<string>('');
+
+    const fetchDays = async () => {
+          try{
+              const response = await api.get('/ShopConfig');
+              setDays(response.data);
+          }
+          catch(error){
+              console.error(error);
+          };
+      };
+    useEffect(()=>{
+        fetchDays();
+    }, []);
+    
 
     const handlePaymentProcess = async () => {
+        const time = new Date().toISOString();
         try {
             const orderPayload = {
                 customerName: names[0],
                 customerPhone: phoneNumber,
+                pickupAddres: chosenLocation,
+                pickupTime: selectedTime,
+                totalPrice: `${totalPrice}`,
                 cartItems: sendToCart.map((item, index) => ({
+                    productName: item.name,
                     productId: item.id,
                     quantity: 1,
-                    cupName: names[index]
-                }))
+                    cupName: names[index],
+                })),
+                status: 'paid',
+                isShopApproved: false,
+                razorpayOrderId: '',
+                razorpayPaymentId:'',
+                createdAt: time
             };
 
-            const response = await api.post('/Orders/create', orderPayload);
-            const { orderId, totalAmount } = response.data;
+            const response = await api.post('/Orders', orderPayload);
+            if(response.status === 201 || response.status === 200){
+                setPages(false);
+                setOrderDone(true);
+                if (Platform.OS === 'web') {
+                    alert('added');
+                } else {
+                    Alert.alert('added', 'added');
+                }
+            }else{
+                if (Platform.OS === 'web') {
+                    alert('problem');
+                } else {
+                    Alert.alert('problem', 'problem');
+                }
+            }
 
-            //add razorpay here
-            await api.post('/Orders/verify-payment', {
-                orderId: orderId,
-                paymentId: "mock_payment_id_123"
-            });
+        } catch (error: any) {
+            console.log("HATA OLUŞTU:", error);
 
-            setPages(false);
-            setOrderDone(true);
-
-        } catch (error) {
-            Alert.alert("Hata", "Sipariş oluşturulamadı. Backend çalışıyor mu?");
+            if (error.response) {
+                // Backend cevap verdi ama bir sorun var (Örn: Veri eksik, ID bulunamadı)
+                // Hatanın tam metnini ekrana basıyoruz:
+                Alert.alert("Sunucu Kızdı (Hata)", JSON.stringify(error.response.data));
+                console.log("Sunucu Hatası Detayı:", error.response.data);
+            } else if (error.request) {
+                // İstek gitti ama hiç cevap gelmedi (İnternet/IP sorunu)
+                Alert.alert("Ulaşılamıyor", "İstek gönderildi ama cevap yok. IP: " + api.defaults.baseURL);
+            } else {
+                // Kodda başka bir hata var
+                Alert.alert("Kod Hatası", error.message);
+            }
         }
     };
 
@@ -91,8 +134,7 @@ export default function Purchase({setPurchase, names, sendToCart, totalPrice, se
                 height: 600,
                 position: 'absolute',
                 marginTop: '20%',
-                marginLeft: '50%',
-                transform: 'translateX(-50%)',
+                marginLeft: '10%',
                 borderWidth: 20, 
                 borderColor: '#918c7a', 
                 borderStyle: 'solid', 
@@ -130,17 +172,41 @@ export default function Purchase({setPurchase, names, sendToCart, totalPrice, se
                 </Text>
             </Text>
 
-            <Text
+            <View
                 style={styles.hello}
             >
-                Choose pick-up location you want
-                <RadioButton 
-                    location={location}
-                    value={`${location}`}
-                    selectedValue={location} 
-                    onPress={setLocation}
-                />
-            </Text>
+                <Text style={styles.hello}>Choose pick-up location you want</Text>
+                {days[0]?.address?.map((loc: string, index:number)=>(
+                    <View
+                        key={index}
+                        style={{
+                            flexDirection: 'column'
+                        }}
+                    >
+                        <View
+                            style={{
+                                flexDirection: 'row'
+                            }}
+                        >
+                            <TouchableOpacity
+                                onPress={()=>{
+                                    setChosenLocation(loc);
+                                }}
+                                style={{
+                                    borderWidth: chosenLocation === loc ? 10 : 0,
+                                    borderColor: 'white'
+                                }}
+                            >
+                                <Text
+                                    style={styles.hello}
+                                >
+                                    {loc}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                ))}
+            </View>
             <Text
                 style={styles.pickTime}
             >
@@ -170,12 +236,18 @@ export default function Purchase({setPurchase, names, sendToCart, totalPrice, se
             </Text>
             <TouchableOpacity
                     style={styles.purchase}
-                    onPress={()=>{
+                    onPress={async ()=>{
                         const isPhoneEmpty = phoneNumber.trim() === '';
                         const isTimeNotSelected = selectedTime === '';
+                        const isChosenLocation = chosenLocation === '';
 
-                        if(!isTimeNotSelected && !isPhoneEmpty){
-                            handlePaymentProcess();
+                        if(!isTimeNotSelected && !isPhoneEmpty && !isChosenLocation){
+                            await handlePaymentProcess();
+                            if (Platform.OS === 'web') {
+                                alert('to payment page...');
+                            } else {
+                                Alert.alert('to payment page...', 'to payment page...');
+                            }
                         }
                         else{
                             if (Platform.OS === 'web') {
@@ -280,7 +352,9 @@ const styles = StyleSheet.create({
         transform: 'translateX(50%)'
     },
     bottom: {
+        position: 'absolute',
         fontSize: 100,
-        color: 'white'
+        color: 'white',
+        right: 0
     }
 })

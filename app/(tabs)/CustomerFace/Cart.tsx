@@ -27,7 +27,7 @@ export default function Cart({setIsCartPressed, sendToCart, setSendToCart, setPa
     };
 
     const totalPrice = sendToCart.reduce((sum, item) => {
-        const price = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0;
+        const price = item.price || 0;
         return sum + price;
     }, 0);
 
@@ -88,7 +88,7 @@ export default function Cart({setIsCartPressed, sendToCart, setSendToCart, setPa
                                     </TouchableOpacity>
                                 </View>
                             </View>
-                            <Image style={styles.listImage} source={item.path}/>
+                            <Image style={styles.listImage} source={item.base64Image}/>
                         </View>
                     ))}
                     </ScrollView>
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 50,
         paddingBottom: 20,
-        paddingTop: 10,
+        paddingTop: 30,
         alignItems: 'center',
         borderBottomWidth: 3, 
         borderBottomColor: '#918c7a', 
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     },
     bottom: {
         position: 'absolute',
-        bottom: 1,
+        bottom: 50,
         fontSize: 100
     },
     purchase:{
@@ -203,9 +203,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         height: 40,
         position: 'absolute',
-        bottom: 10,
-        marginRight: '50%',
-        transform: 'translateX(50%)'
+        bottom: 100,
+        right: 0
     },
     title: {
         fontWeight: 'bold',

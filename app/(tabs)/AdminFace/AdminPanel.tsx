@@ -1,14 +1,18 @@
-import {useState} from 'react'
+import { Dispatch, SetStateAction, useState } from 'react';
 
-import { TextInput, TouchableOpacity, View, Platform, Alert, Text, ScrollView, StyleSheet} from "react-native";
+import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
+import EditStore from './EditStore';
 import LiveOrders from './LiveOrders';
 import OldOrders from './OldOrders';
-import EditStore from './EditStore';
 
-import { Product } from '../CustomerFace/_products';
-
-export default function AdminPanel(){
+interface OpenStore{
+    openStore: boolean;
+    setOpenStore: Dispatch<SetStateAction<boolean>>
+    fetchDays: () => Promise<void>
+    config: any[]
+}
+export default function AdminPanel({openStore, setOpenStore, fetchDays, config}: OpenStore){
     const [enteredCode, setEnteredCode] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
     const [whichTab, setWhichTab] = useState('l');
@@ -30,8 +34,6 @@ export default function AdminPanel(){
             <View
                 style={{
                     position: 'absolute',
-                    paddingRight: '550%',
-                    transform: 'translateX(5%)',
                     top: 300
                 }}
             >
@@ -107,9 +109,9 @@ export default function AdminPanel(){
                             </Text>
                         </TouchableOpacity>
                     </View>
-                    <ScrollView style={styles.tabContent}>
+                    <View style={styles.tabContent}>
                         {whichTab === 'e'&&
-                            <EditStore/>
+                            <EditStore openStore={openStore} setOpenStore={setOpenStore} fetchDays={fetchDays} config={config}/>
                         }
 
                         {whichTab === 'o' &&
@@ -119,7 +121,7 @@ export default function AdminPanel(){
                         {whichTab === 'l' &&
                             <LiveOrders/>
                         }
-                    </ScrollView>
+                    </View>
                 </View>
             </>
         )
@@ -130,29 +132,37 @@ export default function AdminPanel(){
 
 const styles = StyleSheet.create({
     adminDashboard: {
+        flex: 1,
         display: 'flex',
-        flexDirection: 'column'
+        flexDirection: 'column',
+        justifyContent: 'flex-start',
+        alignItems: 'stretch',
+        paddingTop: 60
     },
     editOldLive: {
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        display: 'flex',
         flexDirection: 'row',
-        gap: 20,
-        position: 'absolute',
-        right:'64%',
-        transform: 'translateX(50%)',
+        width: '100%',
     },
     tabButton: {
         borderLeftColor: '#231305',
         borderLeftWidth: 2,
-        padding: 10
+        backgroundColor: '#eee',
+        paddingHorizontal: 12,
+        height: 50
     },
     title: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#231305'
+        color: '#231305',
     },
     tabButtonPressed: {
-        padding: 10,
-        backgroundColor: '#231305'
+        backgroundColor: '#231305',
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        height: 50
     },
     titlePressed: {
         fontSize: 20,
@@ -161,8 +171,10 @@ const styles = StyleSheet.create({
     },
     tabContent: {
         flex: 1,
-        top: 50,
-        borderTopColor: '#231305',
+        borderTopColor: 'black',
         borderTopWidth: 2,
+        marginTop: 25,
+        width: '100%',
+        height: '100%'
     }
 });

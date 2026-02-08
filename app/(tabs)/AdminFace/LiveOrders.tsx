@@ -1,103 +1,96 @@
 import { useEffect, useState } from "react";
 
-import { api, HUB_URL } from "../../services/_api";
-import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
+import { api } from "../../services/_api";
 
-import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { Product } from "../CustomerFace/_products";
+interface cartItems{
+    id: number;
+    productName: string;
+    productId: number;
+    quantity: number;
+    cupName: string;
+}
 
 export default function LiveOrders(){
     const [orders, setOrders] = useState<any[]>([]);
 
     const fetchOrders = async () => {
-        try {
-            const res = await api.get('/Orders/live');
-            setOrders(res.data);
-        } catch (error) {
-            console.error("Siparişler çekilemedi:", error);
+        try{
+            const response = await api.get('/Orders');
+            setOrders(response.data);
+        }catch(error){
+            console.error(error);
         }
-    };
+    }
 
     useEffect(()=>{
         fetchOrders();
-
-        const connection = new HubConnectionBuilder()
-            .withUrl(HUB_URL)
-            .configureLogging(LogLevel.Information)
-            .build();
-
-        connection.start()
-            .then(()=>{
-                connection.invoke("JoinAdminGroup");
-            })
-            .catch(err=>{console.log(err)});
-
-        connection.on("ReceiveNewOrder", (newOrder)=>{
-            setOrders(prevOrders => [newOrder, ...prevOrders]);
-            alert("new order");
-        });
-
-        return ()=>{
-            connection.stop();
-        };
     }, []);
 
-    const handleApprove = async (orderId: number)=>{
+    const handleShopeApprove = async(id:number, updatedField:object)=>{
         try{
-            await api.post(`/Orders/approve/${orderId}`);
-            fetchOrders();
+            const response = await api.put(`/Orders/${id}`, updatedField);
+            if(response.status === 200 || response.status===204){
+                await fetchOrders();
+            }
         } catch(error){
-            alert("didn't approved");
+            console.error("update fail", error);
+            if (Platform.OS === 'web') {
+                alert('fail');
+            } else {
+                Alert.alert('fail', 'fail');
+            }
         }
-    }
+    };
 
     return (
-        <ScrollView style={{ padding: 10 }}>
-            {orders.length === 0 && <Text>Henüz aktif sipariş yok.</Text>}
-            
-            {orders.map((order) => (
-                <View key={order.id} style={styles.card}>
-                    <Text style={styles.header}>Order #{order.id} - {order.customerName}</Text>
-                    <Text>{order.customerPhone}</Text>
-                    {/* Status Enum kontrolü: 1 genelde Paid/Bekleyen, 2 Hazırlanıyor vs. */}
-                    <Text style={{fontWeight:'bold', color:'red'}}>Durum: {order.status}</Text>
-                    
-                    {order.items?.map((item: any, idx: number) => (
-                        <Text key={idx}>- {item.productName} x{item.quantity} ({item.cupName})</Text>
-                    ))}
-
-                    <Text style={{marginTop:5, fontWeight:'bold'}}>Toplam: ₹{order.totalPrice}</Text>
-
-                    {/* Dükkan onayı butonu */}
-                    <TouchableOpacity onPress={() => handleApprove(order.id)} style={styles.btn}>
-                        <Text style={{color:'white'}}>Onayla & Hazırla</Text>
-                    </TouchableOpacity>
-                </View>
-            ))}
-        </ScrollView>
+        <View>
+            <ScrollView>
+                {orders.map((order)=>(
+                    order.status === 'paid' &&
+                    <View key = {order.id}>
+                        <View>
+                            {order.cartItems.map((item:cartItems)=>(
+                                <Text key = {item.id}>Drink: {item.productName} Name on Cup: {item.cupName}</Text>
+                            ))}
+                        </View>
+                        <View>
+                            <Text>
+                                Customer's Name & Phone: {order.customerName}, {order.customerPhone}
+                            </Text>
+                            <Text>
+                                Pickup Address & Time: {order.pickupAddres}, {order.pickupTime}
+                            </Text>
+                            <Text>Total Price: {order.totalPrice}</Text>
+                        </View>
+                        <TouchableOpacity
+                            onPress={async()=>{
+                                const newShopApprovedData = {...order, isShopApproved: true}
+                                await handleShopeApprove(order.id, newShopApprovedData);
+                            }}
+                        >
+                            <Text>Confirm & Accept Order</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={async()=>{
+                                const newOrderStatusData = {...order, status: 'cancelled'}
+                                await handleShopeApprove(order.id, newOrderStatusData);
+                            }}
+                        >
+                            <Text>Cancel Order</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={async()=>{
+                                const newOrderStatusData = {...order, status: 'ready'}
+                                await handleShopeApprove(order.id, newOrderStatusData);
+                            }}
+                        >
+                            <Text>Order's Ready</Text>
+                        </TouchableOpacity>
+                    </View>
+                ))}
+            </ScrollView>
+        </View>
     );
 }
-
-const styles = StyleSheet.create({
-    card: {
-        backgroundColor: '#fff',
-        padding: 15,
-        marginBottom: 10,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd'
-    },
-    header: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginBottom: 5
-    },
-    btn: {
-        marginTop: 10,
-        backgroundColor: '#231305',
-        padding: 10,
-        borderRadius: 5,
-        alignItems: 'center'
-    }
-});

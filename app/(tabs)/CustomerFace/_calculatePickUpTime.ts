@@ -7,3 +7,5 @@ export const calculatePickUpTime = (minutesToAdd: number) => {
 
   return `${hours}:${minutes}`;
 };
+
+export default {};
